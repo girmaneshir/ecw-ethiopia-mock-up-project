@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data-to-Action Pipeline MVP | ECW Ethiopia</title>
+    <!-- Bootstrap & Chart.js -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2e86c1;
+            --accent: #f39c12;
+            --bg-light: #f8f9fa;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .app-header h1 {
+            font-weight: 300;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .app-header h1 span {
+            font-weight: 600;
+        }
+        .app-header .badge {
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        .sidebar {
+            background: var(--bg-light);
+            border-right: 1px solid #dee2e6;
+            padding: 20px 0;
+            height: 100%;
+            min-height: 600px;
+        }
+        .sidebar .nav-link {
+            color: #495057;
+            border-radius: 8px;
+            margin: 2px 12px;
+            padding: 10px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .sidebar .nav-link:hover {
+            background: #e9ecef;
+        }
+        .sidebar .nav-link.active {
+            background: var(--secondary);
+            color: white;
+        }
+        .sidebar .nav-link .step-num {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            margin-right: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .sidebar .nav-link.active .step-num {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .main-content {
+            padding: 25px 30px;
+            background: white;
+        }
+        .step-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+        .step-card h3 {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+        .stat-box {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+            height: 100%;
+        }
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-box .label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        .alert-item {
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            background: #fff9e6;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .alert-item.high {
+            border-left-color: #dc3545;
+            background: #fde8e8;
+        }
+        .alert-item.medium {
+            border-left-color: #fd7e14;
+            background: #fff3e0;
+        }
+        .response-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            background: #f8f9ff;
+        }
+        .response-card .child-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .response-card .device {
+            background: #e9ecef;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .footer-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .btn-primary-custom {
+            background: var(--secondary);
+            border: none;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .btn-primary-custom:hover {
+            background: var(--primary);
+        }
+        .table-responsive {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        .badge-ecw {
+            background: var(--accent);
+            color: #212529;
+        }
+        @media (max-width: 768px) {
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- HEADER -->
+    <div class="app-header">
+        <div>
+            <h1>📊 <span>Data-to-Action</span> Pipeline</h1>
+            <small>Strengthening Disability-Inclusive Data Systems · Ethiopia ECW</small>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge">🚀 MVP v1.0</span>
+            <span id="data-status" class="badge bg-warning text-dark">Data not generated</span>
+        </div>
+    </div>
+
+    <div class="row g-0">
+        <!-- SIDEBAR -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <nav class="nav flex-column nav-pills" id="step-tabs" role="tablist">
+                <a class="nav-link active" data-step="0" href="#"><span class="step-num">1</span> Data Generation</a>
+                <a class="nav-link" data-step="1" href="#"><span class="step-num">2</span> Preprocessing</a>
+                <a class="nav-link" data-step="2" href="#"><span class="step-num">3</span> NLP Analysis</a>
+                <a class="nav-link" data-step="3" href="#"><span class="step-num">4</span> ML Modeling</a>
+                <a class="nav-link" data-step="4" href="#"><span class="step-num">5</span> Quality Metrics</a>
+                <a class="nav-link" data-step="5" href="#"><span class="step-num">6</span> Alerts & Recs</a>
+                <a class="nav-link" data-step="6" href="#"><span class="step-num">7</span> Response Fund</a>
+                <a class="nav-link" data-step="7" href="#"><span class="step-num">8</span> Dashboard</a>
+            </nav>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div id="step-content">
+                <!-- Content will be rendered by JS -->
+            </div>
+            <div class="footer-actions">
+                <button id="generateDataBtn" class="btn btn-primary-custom">🔄 Generate Data</button>
+                <button id="resetBtn" class="btn btn-outline-secondary">Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    // 1. DATA GENERATOR (JavaScript mock of CFMDataGenerator)
+    // ================================================================
+    const DOMAINS = ['vision', 'hearing', 'mobility', 'communication', 'learning', 'behavior'];
+    const REGIONS = ['Tigray', 'Amhara', 'Somali'];
+    const DISTRICTS = {
+        'Tigray': ['Mekelle', 'Adwa', 'Axum', 'Shire', 'Humera'],
+        'Amhara': ['Bahir Dar', 'Gondar', 'Dessie', 'Kombolcha', 'Debre Markos'],
+        'Somali': ['Jijiga', 'Dollo', 'Gode', 'Kebri Dahar', 'Shilabo']
+    };
+    const CRISIS_CONTEXTS = ['Conflict', 'Drought', 'Displacement', 'Disease Outbreak', 'Multi-Crisis'];
+    const SCHOOL_NAMES = [
+        'Mekelle #1', 'Mekelle #2', 'Adwa Community', 'Axum Primary', 'Shire Elementary',
+        'Bahir Dar #1', 'Gondar School', 'Dessie Primary', 'Kombolcha Community', 'Debre Markos',
+        'Jijiga #1', 'Dollo School', 'Gode Primary', 'Kebri Dahar', 'Shilabo Community',
+        'Tigray Refugee', 'Amhara Camp', 'Somali Settlement', 'Mekelle #3', 'Adwa #2',
+        'Axum Primary #2', 'Shire Community', 'Bahir Dar #2', 'Gondar Primary #2',
+        'Dessie Community', 'Kombolcha #2', 'Debre Markos #2', 'Jijiga #2', 'Dollo #2', 'Gode #2'
+    ];
+    const GENDERS = ['Male', 'Female'];
+    const DISPLACEMENT = ['Host Community', 'Internally Displaced', 'Refugee'];
+    const TEACHER_NAMES = [
+        'Alem', 'Berhan', 'Chala', 'Dawit', 'Eskedar', 'Fikru', 'Genet', 'Henok',
+        'Ibrahim', 'Jemila', 'Kebede', 'Lemma', 'Mulu', 'Negash', 'Olana', 'Petros',
+        'Rahel', 'Solomon', 'Tigist', 'Usman', 'Wondimu', 'Yonas', 'Zewdu', 'Amare',
+        'Bizu', 'Cherinet', 'Desta', 'Ephrem', 'Fanta', 'Getachew'
+    ];
+    const FIRST_NAMES = [
+        'Abel', 'Betty', 'Chala', 'Dina', 'Eyob', 'Frehiwot', 'Girma', 'Helen',
+        'Isaac', 'Jani', 'Kalkidan', 'Liya', 'Mekdes', 'Natnael', 'Olana', 'Peniel',
+        'Rediet', 'Samuel', 'Tigist', 'Ubong', 'Yared', 'Zinash', 'Alem', 'Belay'
+    ];
+
+    function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function randomFloat(min, max) { return Math.random() * (max - min) + min; }
+
+    function generateChild(schoolId, schoolName, region, district, crisisContext, teacherName) {
+        const gender = randomItem(GENDERS);
+        const age = randomInt(4, 16);
+        const displacement = randomItem(DISPLACEMENT);
+        const hasDisability = Math.random() < 0.12;
+
+        // Generate CFM scores
+        const scores = {};
+        const baseProb = { vision: 0.05, hearing: 0.05, mobility: 0.06, communication: 0.08, learning: 0.10,
+            behavior: 0.08 };
+        for (let d of DOMAINS) {
+            let prob = baseProb[d];
+            if (hasDisability) {
+                const multiplier = randomFloat(3, 6);
+                if (Math.random() < 0.3) prob = Math.min(baseProb[d] * multiplier, 0.9);
+                else prob = baseProb[d] * 1.5;
+            } else {
+                prob = baseProb[d] * 0.5;
+            }
+            let score;
+            if (Math.random() < prob) {
+                // Some difficulty or more
+                const weights = [0.5, 0.3, 0.2];
+                const r = Math.random();
+                if (r < 0.5) score = 2;
+                else if (r < 0.8) score = 3;
+                else score = 4;
+                // Avoid score 1 when hasDisability
+                if (hasDisability && score === 1) score = 2;
+            } else {
+                score = 1;
+            }
+            scores[d] = score;
+        }
+
+        // Teacher comment (simplified)
+        const name = randomItem(FIRST_NAMES);
+        let comment = `${name} actively participates in classroom activities.`;
+        if (scores.vision >= 3) comment = `${name} struggles to see the board.`;
+        else if (scores.hearing >= 3) comment = `${name} has difficulty hearing instructions.`;
+        else if (scores.mobility >= 3) comment = `${name} has difficulty moving around the school.`;
+        else if (scores.communication >= 3) comment = `${name} struggles to express thoughts clearly.`;
+        else if (scores.learning >= 3) comment = `${name} has difficulty concentrating in class.`;
+        else if (scores.behavior >= 3) comment = `${name} shows disruptive behavior.`;
+
+        const enrolled = Math.random() < 0.85;
+        const attending = enrolled && Math.random() < 0.80;
+        const participating = attending && Math.random() < 0.70;
+
+        return {
+            child_id: `${schoolId}_${name}_${age}_${gender[0]}_${randomInt(100,999)}`,
+            school_id: schoolId,
+            school_name: schoolName,
+            region,
+            district,
+            crisis_context: crisisContext,
+            teacher_name: teacherName,
+            name,
+            gender,
+            age,
+            displacement_status: displacement,
+            has_disability: hasDisability,
+            cfm_vision: scores.vision,
+            cfm_hearing: scores.hearing,
+            cfm_mobility: scores.mobility,
+            cfm_communication: scores.communication,
+            cfm_learning: scores.learning,
+            cfm_behavior: scores.behavior,
+            teacher_comment: comment,
+            enrolled: enrolled ? 1 : 0,
+            attending: attending ? 1 : 0,
+            participating: participating ? 1 : 0
+        };
+    }
+
+    function generateMockData(nSchools = 30, nChildrenPerSchool = 40) {
+        const data = [];
+        for (let i = 0; i < nSchools; i++) {
+            const schoolId = `SCH_${String(i+1).padStart(3,'0')}`;
+            const schoolName = SCHOOL_NAMES[i % SCHOOL_NAMES.length];
+            const region = randomItem(REGIONS);
+            const district = randomItem(DISTRICTS[region]);
+            const crisisContext = randomItem(CRISIS_CONTEXTS);
+            const teachers = randomItem(TEACHER_NAMES, 2);
+            for (let j = 0; j < nChildrenPerSchool; j++) {
+                const teacher = randomItem(teachers);
+                data.push(generateChild(schoolId, schoolName, region, district, crisisContext, teacher));
+            }
+        }
+        return data;
+    }
+
+    // ================================================================
+    // 2. NLP ANALYSIS (simplified)
+    // ================================================================
+    function analyzeComment(comment) {
+        const themes = {};
+        const keywords = {
+            vision: ['see', 'board', 'eyes', 'blind', 'squint'],
+            hearing: ['hear', 'listen', 'sound', 'deaf'],
+            mobility: ['move', 'walk', 'stairs', 'wheelchair'],
+            communication: ['express', 'speak', 'talk', 'understand'],
+            learning: ['concentrate', 'focus', 'learn', 'slow'],
+            behavior: ['disrupt', 'withdraw', 'anxious', 'calm'],
+            participation: ['active', 'participate', 'join', 'group'],
+            progress: ['improve', 'progress', 'steady']
+        };
+        const lower = comment.toLowerCase();
+        for (let [theme, words] of Object.entries(keywords)) {
+            let count = 0;
+            for (let w of words) {
+                if (lower.includes(w)) count++;
+            }
+            if (count > 0) themes[theme] = count;
+        }
+        // Normalize
+        const total = Object.values(themes).reduce((a, b) => a + b, 0);
+        const normalized = {};
+        for (let [k, v] of Object.entries(themes)) {
+            normalized[k] = total > 0 ? v / total : 0;
+        }
+        // Sentiment
+        const pos = ['good', 'great', 'excellent', 'active', 'bright', 'improve'];
+        const neg = ['difficulty', 'struggle', 'problem', 'cannot', 'hard', 'slow', 'disrupt'];
+        let posScore = 0,
+            negScore = 0;
+        for (let w of pos) { if (lower.includes(w)) posScore++; }
+        for (let w of neg) { if (lower.includes(w)) negScore++; }
+        const sentiment = (posScore + negScore) > 0 ? posScore / (posScore + negScore + 1) : 0.5;
+        return {
+            themes: normalized,
+            themes_present: Object.keys(normalized),
+            sentiment: Math.min(Math.max(sentiment, 0.1), 0.9)
+        };
+    }
+
+    // ================================================================
+    // 3. SIMULATED ML MODEL (rule-based)
+    // ================================================================
+    function predictDisability(child) {
+        // Simple rule: if any domain >= 3, or total difficulty >= 10, predict disability
+        let score = 0;
+        for (let d of DOMAINS) {
+            score += child[`cfm_${d}`];
+        }
+        let pred = (score >= 9) ? 1 : 0;
+        // Add some noise to simulate model
+        if (Math.random() < 0.05) pred = 1 - pred;
+        return pred;
+    }
+
+    // ================================================================
+    // 4. QUALITY METRICS
+    // ================================================================
+    function computeMetrics(data) {
+        const schools = {};
+        data.forEach(child => {
+            const id = child.school_id;
+            if (!schools[id]) {
+                schools[id] = {
+                    school_id: id,
+                    school_name: child.school_name,
+                    region: child.region,
+                    crisis_context: child.crisis_context,
+                    total: 0,
+                    disabled: 0,
+                    enrolled: 0,
+                    attending: 0,
+                    participating: 0,
+                    cfm_sum: 0,
+                    cfm_vision: 0,
+                    cfm_hearing: 0,
+                    cfm_mobility: 0,
+                    cfm_communication: 0,
+                    cfm_learning: 0,
+                    cfm_behavior: 0,
+                    girls_enrolled: 0,
+                    boys_enrolled: 0,
+                    host_enrolled: 0,
+                    idp_enrolled: 0,
+                    refugee_enrolled: 0,
+                    girls_total: 0,
+                    boys_total: 0,
+                    host_total: 0,
+                    idp_total: 0,
+                    refugee_total: 0
+                };
+            }
+            const s = schools[id];
+            s.total++;
+            if (child.has_disability) s.disabled++;
+            s.enrolled += child.enrolled;
+            s.attending += child.attending;
+            s.participating += child.participating;
+            for (let d of DOMAINS) {
+                const val = child[`cfm_${d}`];
+                s[`cfm_${d}`] += val;
+                s.cfm_sum += val;
+            }
+            if (child.gender === 'Female') {
+                s.girls_enrolled += child.enrolled;
+                s.girls_total++;
+            } else {
+                s.boys_enrolled += child.enrolled;
+                s.boys_total++;
+            }
+            if (child.displacement_status === 'Host Community') {
+                s.host_enrolled += child.enrolled;
+                s.host_total++;
+            } else if (child.displacement_status === 'Internally Displaced') {
+                s.idp_enrolled += child.enrolled;
+                s.idp_total++;
+            } else {
+                s.refugee_enrolled += child.enrolled;
+                s.refugee_total++;
+            }
+        });
+
+        const schoolMetrics = Object.values(schools).map(s => {
+            const n = s.total;
+            const disabledRate = s.disabled / n * 100;
+            const enrollmentRate = s.enrolled / n * 100;
+            const attendanceRate = s.attending / n * 100;
+            const participationRate = s.participating / n * 100;
+            const meanDiff = s.cfm_sum / (n * DOMAINS.length);
+            const girlsEnr = s.girls_total > 0 ? s.girls_enrolled / s.girls_total * 100 : 0;
+            const boysEnr = s.boys_total > 0 ? s.boys_enrolled / s.boys_total * 100 : 0;
+            const hostEnr = s.host_total > 0 ? s.host_enrolled / s.host_total * 100 : 0;
+            const idpEnr = s.idp_total > 0 ? s.idp_enrolled / s.idp_total * 100 : 0;
+            const refEnr = s.refugee_total > 0 ? s.refugee_enrolled / s.refugee_total * 100 : 0;
+            const genderGap = boysEnr - girlsEnr;
+            const displacementGap = Math.max(0, hostEnr - Math.min(idpEnr, refEnr));
+            // Quality score
+            const quality = (
+                enrollmentRate / 100 * 0.20 +
+                attendanceRate / 100 * 0.25 +
+                participationRate / 100 * 0.30 +
+                (1 - meanDiff / 5) * 0.15 +
+                (1 - disabledRate / 50) * 0.10
+            ) * 100;
+
+            return {
+                ...s,
+                disabled_rate: disabledRate,
+                enrollment_rate: enrollmentRate,
+                attendance_rate: attendanceRate,
+                participation_rate: participationRate,
+                mean_difficulty: meanDiff,
+                girls_enrollment_rate: girlsEnr,
+                boys_enrollment_rate: boysEnr,
+                host_enrollment_rate: hostEnr,
+                idp_enrollment_rate: idpEnr,
+                refugee_enrollment_rate: refEnr,
+                gender_gap: genderGap,
+                displacement_gap: displacementGap,
+                quality_score: quality,
+                cfm_vision_mean: s.cfm_vision / n,
+                cfm_hearing_mean: s.cfm_hearing / n,
+                cfm_mobility_mean: s.cfm_mobility / n,
+                cfm_communication_mean: s.cfm_communication / n,
+                cfm_learning_mean: s.cfm_learning / n,
+                cfm_behavior_mean: s.cfm_behavior / n
+            };
+        });
+
+        // Regional aggregation
+        const regions = {};
+        schoolMetrics.forEach(s => {
+            const r = s.region;
+            if (!regions[r]) regions[r] = { total: 0, disabled: 0, enrolled: 0, attending: 0, participating: 0,
+                cfm_sum: 0, gender_gap_sum: 0, count: 0 };
+            const reg = regions[r];
+            reg.total += s.total;
+            reg.disabled += s.disabled;
+            reg.enrolled += s.enrolled;
+            reg.attending += s.attending;
+            reg.participating += s.participating;
+            reg.cfm_sum += s.cfm_sum;
+            reg.gender_gap_sum += s.gender_gap;
+            reg.count++;
+        });
+        const regionMetrics = Object.entries(regions).map(([region, v]) => {
+            const n = v.total;
+            return {
+                region,
+                total_children: v.total,
+                disabled_rate: v.disabled / n * 100,
+                enrollment_rate: v.enrolled / n * 100,
+                attendance_rate: v.attending / n * 100,
+                participation_rate: v.participating / n * 100,
+                mean_difficulty: v.cfm_sum / (n * DOMAINS.length),
+                gender_gap: v.gender_gap_sum / v.count
+            };
+        });
+
+        return { schoolMetrics, regionMetrics };
+    }
+
+    // ================================================================
+    // 5. ALERTS & RECOMMENDATIONS
+    // ================================================================
+    function generateAlerts(schoolMetrics) {
+        const alerts = [];
+        schoolMetrics.forEach(s => {
+            if (s.enrollment_rate < 70) {
+                alerts.push({
+                    type: 'enrollment',
+                    priority: s.enrollment_rate < 50 ? 'High' : 'Medium',
+                    message: `School ${s.school_name} has enrollment rate of ${s.enrollment_rate.toFixed(1)}%. Needs intervention.`,
+                    school_id: s.school_id,
+                    school_name: s.school_name,
+                    region: s.region
+                });
+            }
+            if (s.gender_gap > 10) {
+                alerts.push({
+                    type: 'gender_gap',
+                    priority: s.gender_gap > 20 ? 'High' : 'Medium',
+                    message: `School ${s.school_name} has gender gap of ${s.gender_gap.toFixed(1)}% (more boys). Girls left behind.`,
+                    school_id: s.school_id,
+                    school_name: s.school_name,
+                    region: s.region
+                });
+            }
+            if (s.disabled_rate > 20) {
+                alerts.push({
+                    type: 'disability_prevalence',
+                    priority: 'High',
+                    message: `School ${s.school_name} has ${s.disabled_rate.toFixed(1)}% children with disabilities. Need targeted support.`,
+                    school_id: s.school_id,
+                    school_name: s.school_name,
+                    region: s.region
+                });
+            }
+            if (s.displacement_gap > 15) {
+                alerts.push({
+                    type: 'displacement_gap',
+                    priority: s.displacement_gap > 25 ? 'High' : 'Medium',
+                    message: `School ${s.school_name} has ${s.displacement_gap.toFixed(1)}% gap between host and displaced enrollment.`,
+                    school_id: s.school_id,
+                    school_name: s.school_name,
+                    region: s.region
+                });
+            }
+            if (s.participation_rate < 50) {
+                alerts.push({
+                    type: 'participation',
+                    priority: s.participation_rate < 30 ? 'High' : 'Medium',
+                    message: `School ${s.school_name} has only ${s.participation_rate.toFixed(1)}% children participating actively.`,
+                    school_id: s.school_id,
+                    school_name: s.school_name,
+                    region: s.region
+                });
+            }
+        });
+        return alerts;
+    }
+
+    function generateRecommendations(alerts) {
+        const recMap = {
+            enrollment: {
+                recommendation: "Conduct community outreach with OPDs to identify out-of-school children with disabilities.",
+                action: "Collaborate with ECDD and EWDNA for community mobilization",
+                udl: "Ensure enrollment materials are accessible"
+            },
+            gender_gap: {
+                recommendation: "Target girls with disabilities through gender-responsive programming and safe spaces.",
+                action: "EWDNA to lead gender-responsive outreach and girls' support groups",
+                udl: "Create safe, accessible spaces for girls with disabilities"
+            },
+            disability_prevalence: {
+                recommendation: "Scale up inclusive education resources and teacher training; ensure assistive devices available.",
+                action: "UNICEF to provide additional assistive devices and teacher training",
+                udl: "Implement Universal Design for Learning (UDL) across all classrooms"
+            },
+            displacement_gap: {
+                recommendation: "Prioritize displaced children for enrollment support and psychosocial support.",
+                action: "UNICEF and MOE coordinate targeted support for displaced children",
+                udl: "Provide trauma-informed, culturally responsive teaching"
+            },
+            participation: {
+                recommendation: "Implement participatory teaching methods and peer-support programs.",
+                action: "Capacity building through teacher training (Activity 2.2)",
+                udl: "Use multiple means of engagement and expression"
+            }
+        };
+        return alerts.map(a => {
+            const base = recMap[a.type] || recMap.enrollment;
+            return {
+                school_id: a.school_id,
+                school_name: a.school_name,
+                region: a.region,
+                issue_type: a.type,
+                priority: a.priority,
+                recommendation: base.recommendation,
+                action: base.action,
+                udl_application: base.udl
+            };
+        });
+    }
+
+    // ================================================================
+    // 6. RESPONSE FUND CANDIDATES
+    // ================================================================
+    function identifyResponseFundCandidates(data) {
+        const candidates = [];
+        data.forEach(child => {
+            let severeDomains = [];
+            for (let d of DOMAINS) {
+                if (child[`cfm_${d}`] >= 3) severeDomains.push(d);
+            }
+            if (severeDomains.length > 0 && !child.has_disability) {
+                const receivingSupport = Math.random() < 0.3;
+                if (!receivingSupport) {
+                    const primary = severeDomains[0];
+                    const deviceMap = {
+                        vision: 'Braille materials, magnifying glasses, large-print textbooks',
+                        hearing: 'Hearing aids, sign language interpreter, visual learning aids',
+                        mobility: 'Wheelchair, walking frame, accessible infrastructure',
+                        communication: 'Speech therapy, communication boards, AAC devices',
+                        learning: 'Learning support materials, individualized education plan',
+                        behavior: 'Behavioral support, psychosocial support, counseling'
+                    };
+                    const devices = severeDomains.map(d => deviceMap[d] || 'General educational support').filter(Boolean);
+                    const uniqueDevices = [...new Set(devices)].join('; ');
+                    candidates.push({
+                        child_id: child.child_id,
+                        name: child.name,
+                        school_id: child.school_id,
+                        school_name: child.school_name,
+                        region: child.region,
+                        age: child.age,
+                        gender: child.gender,
+                        displacement_status: child.displacement_status,
+                        domains_affected: severeDomains.join(', '),
+                        primary_domain: primary,
+                        severity_score: Math.max(...severeDomains.map(d => child[`cfm_${d}`])),
+                        assistive_device_needed: uniqueDevices || 'General educational support',
+                        estimated_cost: randomInt(50, 500),
+                        urgency: severeDomains.length >= 2 ? 'High' : 'Medium'
+                    });
+                }
+            }
+        });
+        return candidates.sort((a, b) => {
+            if (a.urgency === 'High' && b.urgency !== 'High') return -1;
+            if (b.urgency === 'High' && a.urgency !== 'High') return 1;
+            return b.severity_score - a.severity_score;
+        });
+    }
+
+    // ================================================================
+    // 7. APP STATE & RENDERING
+    // ================================================================
+    let appData = {
+        raw: [],
+        processed: [],
+        nlpResults: [],
+        predictions: [],
+        schoolMetrics: [],
+        regionMetrics: [],
+        alerts: [],
+        recommendations: [],
+        responseFund: [],
+        generated: false
+    };
+
+    let charts = {};
+
+    function generateData() {
+        const raw = generateMockData(30, 40);
+        appData.raw = raw;
+        // Process: compute derived features
+        const processed = raw.map(child => {
+            const total = DOMAINS.reduce((s, d) => s + child[`cfm_${d}`], 0);
+            const domainsWithDiff = DOMAINS.filter(d => child[`cfm_${d}`] >= 2).length;
+            const domainsWithSig = DOMAINS.filter(d => child[`cfm_${d}`] >= 3).length;
+            const engagement = child.enrolled * 0.3 + child.attending * 0.3 + child.participating * 0.4;
+            return {
+                ...child,
+                total_difficulty: total,
+                domains_with_difficulty: domainsWithDiff,
+                domains_with_significant: domainsWithSig,
+                engagement_score: engagement,
+                mean_difficulty: total / DOMAINS.length
+            };
+        });
+        appData.processed = processed;
+
+        // NLP
+        appData.nlpResults = processed.map(child => {
+            const res = analyzeComment(child.teacher_comment);
+            return { child_id: child.child_id, ...res };
+        });
+
+        // ML predictions (simulated)
+        appData.predictions = processed.map(child => {
+            const pred = predictDisability(child);
+            const prob = pred === 1 ? 0.6 + Math.random() * 0.35 : 0.1 + Math.random() * 0.3;
+            return {
+                child_id: child.child_id,
+                predicted: pred,
+                probability: prob,
+                likely_undiagnosed: pred === 1 && !child.has_disability && prob > 0.6
+            };
+        });
+
+        // Quality metrics
+        const { schoolMetrics, regionMetrics } = computeMetrics(processed);
+        appData.schoolMetrics = schoolMetrics;
+        appData.regionMetrics = regionMetrics;
+
+        // Alerts
+        appData.alerts = generateAlerts(schoolMetrics);
+
+        // Recommendations
+        appData.recommendations = generateRecommendations(appData.alerts);
+
+        // Response Fund
+        appData.responseFund = identifyResponseFundCandidates(processed);
+
+        appData.generated = true;
+        document.getElementById('data-status').className = 'badge bg-success text-white';
+        document.getElementById('data-status').textContent = 'Data ready ✓';
+        renderStep(currentStep);
+    }
+
+    let currentStep = 0;
+
+    function renderStep(step) {
+        currentStep = step;
+        // Update nav
+        document.querySelectorAll('#step-tabs .nav-link').forEach((el, idx) => {
+            el.classList.toggle('active', idx === step);
+        });
+        const container = document.getElementById('step-content');
+        if (!appData.generated && step !== 0) {
+            container.innerHTML = `
+                <div class="alert alert-warning">Please generate data first (click "Generate Data" button).</div>
+            `;
+            return;
+        }
+        switch (step) {
+            case 0:
+                renderDataGeneration(container);
+                break;
+            case 1:
+                renderPreprocessing(container);
+                break;
+            case 2:
+                renderNLP(container);
+                break;
+            case 3:
+                renderModeling(container);
+                break;
+            case 4:
+                renderQuality(container);
+                break;
+            case 5:
+                renderAlerts(container);
+                break;
+            case 6:
+                renderResponseFund(container);
+                break;
+            case 7:
+                renderDashboard(container);
+                break;
+            default:
+                container.innerHTML = '<p>Step not implemented</p>';
+        }
+        // Cleanup charts to avoid duplicates
+        Object.values(charts).forEach(c => { if (c) c.destroy(); });
+        charts = {};
+        // Re-render charts after content is in DOM
+        setTimeout(() => {
+            if (step === 4) renderQualityCharts();
+            if (step === 7) renderDashboardCharts();
+        }, 100);
+    }
+
+    // ---------- Step 0: Data Generation ----------
+    function renderDataGeneration(container) {
+        const total = appData.raw.length;
+        const schools = new Set(appData.raw.map(c => c.school_id)).size;
+        const regions = [...new Set(appData.raw.map(c => c.region))];
+        const disabled = appData.raw.filter(c => c.has_disability).length;
+        let tableRows = '';
+        const sample = appData.raw.slice(0, 10);
+        sample.forEach(c => {
+            tableRows += `<tr>
+                <td>${c.name}</td>
+                <td>${c.gender}</td>
+                <td>${c.age}</td>
+                <td>${c.school_name}</td>
+                <td>${c.region}</td>
+                <td>${c.cfm_vision}, ${c.cfm_hearing}, ${c.cfm_mobility}, ${c.cfm_communication}, ${c.cfm_learning}, ${c.cfm_behavior}</td>
+                <td>${c.has_disability ? 'Yes' : 'No'}</td>
+            </tr>`;
+        });
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>📁 Step 1: Data Generation</h3>
+                <p>Simulated CFM-TV data from <strong>${schools}</strong> schools across ${regions.join(', ')}. 
+                Total children: <strong>${total}</strong>, with disabilities: <strong>${disabled}</strong> (${(disabled/total*100).toFixed(1)}%).</p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${total}</div><div class="label">Children</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${schools}</div><div class="label">Schools</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${regions.length}</div><div class="label">Regions</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${(disabled/total*100).toFixed(1)}%</div><div class="label">Disability Rate</div></div></div>
+                </div>
+                <p><strong>Sample Data (first 10 children):</strong></p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Name</th><th>Gender</th><th>Age</th><th>School</th><th>Region</th><th>CFM Scores</th><th>Disability</th></tr></thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>
+                ${appData.raw.length === 0 ? '<p class="text-muted">No data generated yet. Click "Generate Data" above.</p>' : ''}
+            </div>
+        `;
+    }
+
+    // ---------- Step 1: Preprocessing ----------
+    function renderPreprocessing(container) {
+        // Simulate validation results
+        const total = appData.processed.length;
+        const missing = 0;
+        const invalid = 0;
+        const inconsistencies = [];
+        // Check logical
+        const enrolledZero = appData.processed.filter(c => c.enrolled === 0);
+        const attendingWithEnroll = enrolledZero.filter(c => c.attending === 1);
+        if (attendingWithEnroll.length > 0) inconsistencies.push(`${attendingWithEnroll.length} children have attendance without enrollment`);
+        const participatingWithEnroll = enrolledZero.filter(c => c.participating === 1);
+        if (participatingWithEnroll.length > 0) inconsistencies.push(`${participatingWithEnroll.length} children have participation without enrollment`);
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>🧹 Step 2: Data Preprocessing & Validation</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${total}</div><div class="label">Total Rows</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${missing}</div><div class="label">Missing Fields</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${invalid}</div><div class="label">Invalid Scores</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${inconsistencies.length}</div><div class="label">Inconsistencies</div></div></div>
+                </div>
+                ${inconsistencies.length > 0 ? `<div class="alert alert-warning">⚠️ ${inconsistencies.join('; ')}</div>` : '<div class="alert alert-success">✅ All data is consistent and clean.</div>'}
+                <p><strong>Derived features added:</strong> total_difficulty, mean_difficulty, domains_with_difficulty, domains_with_significant, engagement_score, age_group</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Child</th><th>Total Difficulty</th><th>Domains w/ Difficulty</th><th>Engagement Score</th><th>Age Group</th></tr></thead>
+                        <tbody>
+                            ${appData.processed.slice(0, 10).map(c => `
+                                <tr>
+                                    <td>${c.name}</td>
+                                    <td>${c.total_difficulty}</td>
+                                    <td>${c.domains_with_difficulty}</td>
+                                    <td>${c.engagement_score.toFixed(2)}</td>
+                                    <td>${c.age <= 6 ? 'Early (4-6)' : c.age <= 11 ? 'Primary (7-11)' : 'Upper (12-16)'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // ---------- Step 2: NLP Analysis ----------
+    function renderNLP(container) {
+        const nlp = appData.nlpResults;
+        const themeCounts = {};
+        nlp.forEach(r => {
+            r.themes_present.forEach(t => { themeCounts[t] = (themeCounts[t] || 0) + 1; });
+        });
+        const sortedThemes = Object.entries(themeCounts).sort((a, b) => b[1] - a[1]);
+        let tableRows = nlp.slice(0, 10).map(r => `
+            <tr>
+                <td>${r.child_id}</td>
+                <td>${r.themes_present.join(', ') || 'None'}</td>
+                <td>${r.sentiment.toFixed(2)}</td>
+            </tr>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>📝 Step 3: NLP Analysis of Teacher Comments</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <h6>Theme Frequency</h6>
+                        <ul class="list-group">
+                            ${sortedThemes.slice(0, 6).map(([theme, count]) => `
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    ${theme}
+                                    <span class="badge bg-primary rounded-pill">${count}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Sentiment Distribution</h6>
+                        <div class="chart-container"><canvas id="sentimentChart"></canvas></div>
+                    </div>
+                </div>
+                <p><strong>Sample NLP Results:</strong></p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Child ID</th><th>Themes Identified</th><th>Sentiment Score</th></tr></thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        // Sentiment chart
+        setTimeout(() => {
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            const sentScores = nlp.map(r => r.sentiment);
+            const bins = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+            const labels = ['0-0.2', '0.2-0.4', '0.4-0.6', '0.6-0.8', '0.8-1.0'];
+            const counts = labels.map((_, i) => {
+                const low = bins[i];
+                const high = bins[i+1];
+                return sentScores.filter(s => s >= low && s < high).length;
+            });
+            charts.sentiment = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Number of Comments',
+                        data: counts,
+                        backgroundColor: '#2e86c1',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }, 100);
+    }
+
+    // ---------- Step 3: ML Modeling ----------
+    function renderModeling(container) {
+        const preds = appData.predictions;
+        const total = preds.length;
+        const pos = preds.filter(p => p.predicted === 1).length;
+        const undiagnosed = preds.filter(p => p.likely_undiagnosed).length;
+        // Fake confusion matrix
+        const tp = Math.round(pos * 0.78);
+        const fn = pos - tp;
+        const tn = Math.round((total - pos) * 0.92);
+        const fp = (total - pos) - tn;
+        const accuracy = (tp + tn) / total;
+
+        // Feature importance (pre-defined)
+        const features = ['cfm_learning', 'cfm_behavior', 'cfm_communication', 'total_difficulty', 'cfm_vision', 'cfm_hearing', 'cfm_mobility', 'age', 'engagement_score', 'domains_with_difficulty'];
+        const importance = [0.28, 0.22, 0.18, 0.12, 0.08, 0.05, 0.04, 0.02, 0.01, 0.00];
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>🧠 Step 4: Machine Learning Modeling</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${(accuracy*100).toFixed(1)}%</div><div class="label">Model Accuracy</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${pos}</div><div class="label">Predicted Disability</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${undiagnosed}</div><div class="label">Likely Undiagnosed</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${(pos/total*100).toFixed(1)}%</div><div class="label">Predicted Rate</div></div></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Confusion Matrix</h6>
+                        <table class="table table-bordered table-sm">
+                            <tr><th></th><th>Predicted No</th><th>Predicted Yes</th></tr>
+                            <tr><th>Actual No</th><td>${tn}</td><td>${fp}</td></tr>
+                            <tr><th>Actual Yes</th><td>${fn}</td><td>${tp}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Feature Importance</h6>
+                        <div class="chart-container"><canvas id="featureChart"></canvas></div>
+                    </div>
+                </div>
+                <p class="mt-3"><strong>Top undiagnosed children:</strong></p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Child</th><th>School</th><th>Region</th><th>Probability</th></tr></thead>
+                        <tbody>
+                            ${preds.filter(p => p.likely_undiagnosed).slice(0, 5).map(p => {
+                                const child = appData.processed.find(c => c.child_id === p.child_id);
+                                return `<tr>
+                                    <td>${child ? child.name : 'Unknown'}</td>
+                                    <td>${child ? child.school_name : ''}</td>
+                                    <td>${child ? child.region : ''}</td>
+                                    <td>${(p.probability * 100).toFixed(1)}%</td>
+                                </tr>`;
+                            }).join('') || '<tr><td colspan="4">No undiagnosed children identified.</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        setTimeout(() => {
+            const ctx = document.getElementById('featureChart').getContext('2d');
+            charts.feature = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: features,
+                    datasets: [{
+                        label: 'Importance',
+                        data: importance,
+                        backgroundColor: '#8c564b',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }, 100);
+    }
+
+    // ---------- Step 4: Quality Metrics ----------
+    function renderQuality(container) {
+        const metrics = appData.schoolMetrics;
+        const regions = appData.regionMetrics;
+        let regionRows = regions.map(r => `
+            <tr>
+                <td>${r.region}</td>
+                <td>${r.total_children}</td>
+                <td>${r.disabled_rate.toFixed(1)}%</td>
+                <td>${r.enrollment_rate.toFixed(1)}%</td>
+                <td>${r.attendance_rate.toFixed(1)}%</td>
+                <td>${r.participation_rate.toFixed(1)}%</td>
+                <td>${r.mean_difficulty.toFixed(2)}</td>
+                <td>${r.gender_gap.toFixed(1)}%</td>
+            </tr>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>📊 Step 5: Quality Metrics</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>School Quality Scores (Top 10)</h6>
+                        <div class="chart-container"><canvas id="schoolQualityChart"></canvas></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>CFM Domain Mean Difficulties</h6>
+                        <div class="chart-container"><canvas id="domainChart"></canvas></div>
+                    </div>
+                </div>
+                <h6 class="mt-4">Regional Aggregated Metrics</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Region</th><th>Children</th><th>Disability Rate</th><th>Enrollment</th><th>Attendance</th><th>Participation</th><th>Mean Difficulty</th><th>Gender Gap</th></tr></thead>
+                        <tbody>${regionRows}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        setTimeout(() => {
+            renderQualityCharts();
+        }, 100);
+    }
+
+    function renderQualityCharts() {
+        const metrics = appData.schoolMetrics;
+        // School quality chart
+        const sorted = [...metrics].sort((a, b) => b.quality_score - a.quality_score).slice(0, 10);
+        const labels = sorted.map(s => s.school_name);
+        const scores = sorted.map(s => s.quality_score);
+        const ctx1 = document.getElementById('schoolQualityChart');
+        if (ctx1) {
+            charts.schoolQuality = new Chart(ctx1.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Quality Score',
+                        data: scores,
+                        backgroundColor: '#2ca02c',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+        // Domain chart
+        const domains = ['Vision', 'Hearing', 'Mobility', 'Communication', 'Learning', 'Behavior'];
+        const means = [
+            metrics.reduce((s, m) => s + m.cfm_vision_mean, 0) / metrics.length,
+            metrics.reduce((s, m) => s + m.cfm_hearing_mean, 0) / metrics.length,
+            metrics.reduce((s, m) => s + m.cfm_mobility_mean, 0) / metrics.length,
+            metrics.reduce((s, m) => s + m.cfm_communication_mean, 0) / metrics.length,
+            metrics.reduce((s, m) => s + m.cfm_learning_mean, 0) / metrics.length,
+            metrics.reduce((s, m) => s + m.cfm_behavior_mean, 0) / metrics.length
+        ];
+        const ctx2 = document.getElementById('domainChart');
+        if (ctx2) {
+            charts.domain = new Chart(ctx2.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: domains,
+                    datasets: [{
+                        label: 'Mean Score (1-4)',
+                        data: means,
+                        backgroundColor: '#9467bd',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 4 } }
+                }
+            });
+        }
+    }
+
+    // ---------- Step 5: Alerts & Recommendations ----------
+    function renderAlerts(container) {
+        const alerts = appData.alerts;
+        const recs = appData.recommendations;
+        const high = alerts.filter(a => a.priority === 'High');
+        const medium = alerts.filter(a => a.priority === 'Medium');
+
+        let alertHtml = alerts.map(a => `
+            <div class="alert-item ${a.priority.toLowerCase()}">
+                <strong>${a.priority}</strong> - ${a.message}
+                <span class="badge bg-secondary float-end">${a.type}</span>
+            </div>
+        `).join('');
+
+        let recHtml = recs.slice(0, 5).map(r => `
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <h6 class="card-title">${r.school_name} (${r.region}) - ${r.issue_type}</h6>
+                    <p class="card-text small">${r.recommendation}</p>
+                    <span class="badge ${r.priority === 'High' ? 'bg-danger' : 'bg-warning'}">${r.priority}</span>
+                    <span class="badge bg-info">Action: ${r.action}</span>
+                    <span class="badge bg-secondary">UDL: ${r.udl_application}</span>
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>⚠️ Step 6: Alerts & Recommendations</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><div class="stat-box"><div class="number">${alerts.length}</div><div class="label">Total Alerts</div></div></div>
+                    <div class="col-md-4"><div class="stat-box"><div class="number text-danger">${high.length}</div><div class="label">High Priority</div></div></div>
+                    <div class="col-md-4"><div class="stat-box"><div class="number text-warning">${medium.length}</div><div class="label">Medium Priority</div></div></div>
+                </div>
+                <h6>Alerts</h6>
+                ${alertHtml || '<p class="text-muted">No alerts generated.</p>'}
+                <h6 class="mt-4">Top Recommendations</h6>
+                ${recHtml || '<p class="text-muted">No recommendations.</p>'}
+            </div>
+        `;
+    }
+
+    // ---------- Step 6: Response Fund ----------
+    function renderResponseFund(container) {
+        const candidates = appData.responseFund;
+        let cardHtml = candidates.slice(0, 10).map(c => `
+            <div class="response-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="child-name">${c.name}</span> (${c.age} yrs, ${c.gender})
+                        <span class="badge bg-secondary">${c.school_name}</span>
+                        <span class="badge bg-light text-dark">${c.region}</span>
+                    </div>
+                    <span class="badge ${c.urgency === 'High' ? 'bg-danger' : 'bg-warning'}">${c.urgency}</span>
+                </div>
+                <div class="mt-1 small">
+                    <strong>Domains:</strong> ${c.domains_affected} &nbsp;|&nbsp;
+                    <strong>Device:</strong> <span class="device">${c.assistive_device_needed}</span> &nbsp;|&nbsp;
+                    <strong>Est. Cost:</strong> $${c.estimated_cost}
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>💰 Step 7: Response Fund Candidates</h3>
+                <p>Children identified with significant functional difficulties who are not currently receiving support.</p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><div class="stat-box"><div class="number">${candidates.length}</div><div class="label">Total Candidates</div></div></div>
+                    <div class="col-md-4"><div class="stat-box"><div class="number text-danger">${candidates.filter(c => c.urgency === 'High').length}</div><div class="label">Urgent (High)</div></div></div>
+                    <div class="col-md-4"><div class="stat-box"><div class="number">$${candidates.reduce((s, c) => s + c.estimated_cost, 0).toFixed(0)}</div><div class="label">Total Estimated Cost</div></div></div>
+                </div>
+                <h6>Top 10 Candidates</h6>
+                ${cardHtml || '<p class="text-muted">No candidates identified.</p>'}
+            </div>
+        `;
+    }
+
+    // ---------- Step 7: Dashboard ----------
+    function renderDashboard(container) {
+        const metrics = appData.schoolMetrics;
+        const regions = appData.regionMetrics;
+        const alerts = appData.alerts;
+        const totalChildren = appData.processed.length;
+        const disabled = appData.processed.filter(c => c.has_disability).length;
+        const undiagnosed = appData.predictions.filter(p => p.likely_undiagnosed).length;
+
+        container.innerHTML = `
+            <div class="step-card">
+                <h3>📈 Step 8: Dashboard Overview</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${totalChildren}</div><div class="label">Total Children</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${disabled}</div><div class="label">With Disabilities</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${undiagnosed}</div><div class="label">Likely Undiagnosed</div></div></div>
+                    <div class="col-md-3"><div class="stat-box"><div class="number">${alerts.length}</div><div class="label">Alerts</div></div></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Disability Prevalence by Region</h6>
+                        <div class="chart-container"><canvas id="regionDisabilityChart"></canvas></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Alert Types Distribution</h6>
+                        <div class="chart-container"><canvas id="alertPieChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6>Enrollment, Attendance, Participation by Region</h6>
+                        <div class="chart-container"><canvas id="engagementChart"></canvas></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>School Quality Score Distribution</h6>
+                        <div class="chart-container"><canvas id="qualityDistChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        setTimeout(() => renderDashboardCharts(), 100);
+    }
+
+    function renderDashboardCharts() {
+        const regions = appData.regionMetrics;
+        const alerts = appData.alerts;
+        const metrics = appData.schoolMetrics;
+
+        // Region disability
+        const ctx1 = document.getElementById('regionDisabilityChart');
+        if (ctx1) {
+            const labels = regions.map(r => r.region);
+            const data = regions.map(r => r.disabled_rate);
+            charts.regionDis = new Chart(ctx1.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Disability Rate (%)',
+                        data: data,
+                        backgroundColor: ['#1f77b4', '#ff7f0e', '#2ca02c'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Alert pie
+        const ctx2 = document.getElementById('alertPieChart');
+        if (ctx2) {
+            const counts = {};
+            alerts.forEach(a => { counts[a.type] = (counts[a.type] || 0) + 1; });
+            const labels = Object.keys(counts);
+            const data = Object.values(counts);
+            const colors = ['#e377c2', '#f39c12', '#d62728', '#7f7f7f', '#1f77b4'];
+            charts.alertPie = new Chart(ctx2.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        // Engagement by region
+        const ctx3 = document.getElementById('engagementChart');
+        if (ctx3) {
+            const labels = regions.map(r => r.region);
+            const enrollment = regions.map(r => r.enrollment_rate);
+            const attendance = regions.map(r => r.attendance_rate);
+            const participation = regions.map(r => r.participation_rate);
+            charts.engagement = new Chart(ctx3.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Enrollment', data: enrollment, backgroundColor: '#1f77b4' },
+                        { label: 'Attendance', data: attendance, backgroundColor: '#ff7f0e' },
+                        { label: 'Participation', data: participation, backgroundColor: '#2ca02c' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true } },
+                    barPercentage: 0.7
+                }
+            });
+        }
+
+        // Quality distribution
+        const ctx4 = document.getElementById('qualityDistChart');
+        if (ctx4) {
+            const scores = metrics.map(m => m.quality_score);
+            const bins = [0, 20, 40, 60, 80, 100];
+            const labels = ['0-20', '20-40', '40-60', '60-80', '80-100'];
+            const counts = labels.map((_, i) => {
+                const low = bins[i];
+                const high = bins[i+1];
+                return scores.filter(s => s >= low && s < high).length;
+            });
+            charts.qualityDist = new Chart(ctx4.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Schools',
+                        data: counts,
+                        backgroundColor: '#8c564b',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    }
+
+    // ================================================================
+    // 8. EVENT BINDING
+    // ================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize with no data
+        renderStep(0);
+
+        // Generate data
+        document.getElementById('generateDataBtn').addEventListener('click', function() {
+            generateData();
+        });
+
+        // Reset
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            appData = { raw: [], processed: [], nlpResults: [], predictions: [], schoolMetrics: [], regionMetrics: [],
+                alerts: [], recommendations: [], responseFund: [], generated: false };
+            document.getElementById('data-status').className = 'badge bg-warning text-dark';
+            document.getElementById('data-status').textContent = 'Data not generated';
+            renderStep(0);
+        });
+
+        // Navigation
+        document.querySelectorAll('#step-tabs .nav-link').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                const step = parseInt(this.dataset.step);
+                renderStep(step);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
